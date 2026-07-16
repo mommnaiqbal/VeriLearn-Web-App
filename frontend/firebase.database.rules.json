@@ -1,0 +1,42 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "users": {
+      "$uid": {
+        ".write": "auth.uid === $uid"
+      }
+    },
+    "presence": {
+      "$uid": {
+        ".write": "auth.uid === $uid"
+      }
+    },
+    "userConversations": {
+      "$uid": {
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid"
+      }
+    },
+    "conversations": {
+      "$convId": {
+        ".read": "data.child('participants').child(auth.uid).val() === true",
+        ".write": "data.child('participants').child(auth.uid).val() === true || newData.child('participants').child(auth.uid).val() === true"
+      }
+    },
+    "messages": {
+      "$convId": {
+        ".read": "root.child('conversations').child($convId).child('participants').child(auth.uid).val() === true",
+        ".write": "root.child('conversations').child($convId).child('participants').child(auth.uid).val() === true"
+      }
+    },
+    "typing": {
+      "$convId": {
+        "$uid": {
+          ".read": "root.child('conversations').child($convId).child('participants').child(auth.uid).val() === true",
+          ".write": "auth.uid === $uid && root.child('conversations').child($convId).child('participants').child(auth.uid).val() === true"
+        }
+      }
+    }
+  }
+}
